@@ -25,7 +25,23 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $utf8 = New-Object System.Text.UTF8Encoding($false)
+        
 
+          # 0. Windows App-Icon aus res/icon.ico nach Runner.rc-Pfad kopieren
+          $iconDir = "flutter/windows/runner/resources"
+          $targetIcon = "$iconDir/app_icon.ico"
+          if (-not (Test-Path $iconDir)) {
+              New-Item -ItemType Directory -Force -Path $iconDir | Out-Null
+          }
+          if (Test-Path "res/icon.ico") {
+              Copy-Item -Path "res/icon.ico" -Destination $targetIcon -Force
+              Write-Host "OK: $targetIcon aus res/icon.ico aktualisiert."
+          }
+          else {
+              Write-Error "FEHLER: res/icon.ico nicht gefunden!"
+          }
+
+         
           # 1. Produktname, AWS-Server & Public Key in src/ UND libs/ einkompilieren
           Get-ChildItem -Path "src", "libs" -Recurse -Include "*.rs" -ErrorAction SilentlyContinue | ForEach-Object {
               $content = [System.IO.File]::ReadAllText($_.FullName, $utf8)
