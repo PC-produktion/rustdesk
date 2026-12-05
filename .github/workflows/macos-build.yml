@@ -149,6 +149,17 @@ jobs:
                   [System.IO.File]::WriteAllText($_.FullName, $dart, $utf8)
               }
           }
+
+          # 6. Verbleibende "RustDesk"-Texte in Flutter-Code, Sprach- und Asset-Dateien bereinigen
+          Get-ChildItem -Path "flutter/lib", "flutter/assets" -Recurse -Include "*.dart", "*.arb", "*.json", "*.yaml", "*.yml" -ErrorAction SilentlyContinue | ForEach-Object {
+              $fTxt = [System.IO.File]::ReadAllText($_.FullName, $utf8)
+              $fOrig = $fTxt
+              $fTxt = $fTxt -replace 'RustDesk', 'ProcineRemote'
+              if ($fTxt -ne $fOrig) {
+                  [System.IO.File]::WriteAllText($_.FullName, $fTxt, $utf8)
+              }
+          }
+          Write-Host "OK: RustDesk-Texte in Flutter/Assets bereinigt."
           Write-Host "OK: Alle macOS-Anpassungen angewendet."
 
       - name: Install System Dependencies (Homebrew)
