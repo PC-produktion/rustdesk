@@ -156,6 +156,16 @@ jobs:
               }
           }
 
+          # 6. "RustDesk" in Sprach- und UI-Dateien durch "ProcineRemote" ersetzen
+          Get-ChildItem -Path "flutter" -Recurse -Include "*.arb", "*.dart" -ErrorAction SilentlyContinue | ForEach-Object {
+              $txt = [System.IO.File]::ReadAllText($_.FullName, $utf8)
+              $orig = $txt
+              $txt = $txt -replace '\bRustDesk\b', 'ProcineRemote'
+              if ($txt -ne $orig) {
+                  [System.IO.File]::WriteAllText($_.FullName, $txt, $utf8)
+              }
+          }
+
       - name: Install Build Tools
         run: |
           choco install llvm cmake ninja pkgconfiglite -y
