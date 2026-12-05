@@ -25,7 +25,6 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $utf8 = New-Object System.Text.UTF8Encoding($false)
-        
 
           # 0. Windows App-Icon aus res/icon.ico nach Runner.rc-Pfad kopieren
           $iconDir = "flutter/windows/runner/resources"
@@ -41,7 +40,6 @@ jobs:
               Write-Error "FEHLER: res/icon.ico nicht gefunden!"
           }
 
-         
           # 1. Produktname, AWS-Server & Public Key in src/ UND libs/ einkompilieren
           Get-ChildItem -Path "src", "libs" -Recurse -Include "*.rs" -ErrorAction SilentlyContinue | ForEach-Object {
               $content = [System.IO.File]::ReadAllText($_.FullName, $utf8)
@@ -266,6 +264,16 @@ jobs:
 
           if (Test-Path "flutter/build/windows/x64/runner/Release") {
               Copy-Item -Path "flutter/build/windows/x64/runner/Release\*" -Destination "release_dist" -Recurse -Force
+          }
+
+          $srcExe = "release_dist\rustdesk.exe"
+          $dstExe = "release_dist\ProcineRemote.exe"
+          if (Test-Path $srcExe) {
+              Move-Item -Path $srcExe -Destination $dstExe -Force
+              Write-Host "OK: $dstExe erstellt."
+          }
+          else {
+              Write-Error "FEHLER: $srcExe wurde nicht gefunden!"
           }
 
           if (Test-Path "target/release/librustdesk.dll") {
